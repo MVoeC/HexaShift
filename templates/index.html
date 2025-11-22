@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进制转换工具 - Number Base Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <span class="theme-icon">🌙</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🔢 进制转换工具</h1>
+            <p class="subtitle">支持2-62进制任意转换 | Number Base Converter</p>
+        </header>
+
+        <main>
+            <!-- 主转换区域 -->
+            <section class="converter-section">
+                <div class="input-group">
+                    <label for="inputValue">输入数值</label>
+                    <input
+                        type="text"
+                        id="inputValue"
+                        placeholder="例如: 255, FF, 1010.101"
+                        autocomplete="off"
+                    >
+                    <span class="error-message" id="inputError"></span>
+                </div>
+
+                <div class="base-selectors">
+                    <div class="base-group">
+                        <label for="fromBase">源进制</label>
+                        <input
+                            type="number"
+                            id="fromBase"
+                            min="2"
+                            max="62"
+                            value="10"
+                        >
+                        <div class="base-quick-buttons">
+                            <button class="base-btn" data-target="fromBase" data-value="2">二进制</button>
+                            <button class="base-btn" data-target="fromBase" data-value="8">八进制</button>
+                            <button class="base-btn active" data-target="fromBase" data-value="10">十进制</button>
+                            <button class="base-btn" data-target="fromBase" data-value="16">十六进制</button>
+                        </div>
+                    </div>
+
+                    <div class="arrow-icon">→</div>
+
+                    <div class="base-group">
+                        <label for="toBase">目标进制</label>
+                        <input
+                            type="number"
+                            id="toBase"
+                            min="2"
+                            max="62"
+                            value="16"
+                        >
+                        <div class="base-quick-buttons">
+                            <button class="base-btn" data-target="toBase" data-value="2">二进制</button>
+                            <button class="base-btn" data-target="toBase" data-value="8">八进制</button>
+                            <button class="base-btn" data-target="toBase" data-value="10">十进制</button>
+                            <button class="base-btn active" data-target="toBase" data-value="16">十六进制</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="convertBtn">
+                        <span class="btn-icon">🔄</span>
+                        转换
+                    </button>
+                    <button class="btn btn-secondary" id="convertAllBtn">
+                        <span class="btn-icon">⚡</span>
+                        快速转换全部
+                    </button>
+                    <button class="btn btn-outline" id="clearBtn">
+                        <span class="btn-icon">🗑️</span>
+                        清除
+                    </button>
+                </div>
+            </section>
+
+            <!-- 结果显示区域 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>转换结果</h2>
+                <div class="result-card" id="singleResult">
+                    <div class="result-item">
+                        <span class="result-label">结果:</span>
+                        <span class="result-value" id="resultValue"></span>
+                        <button class="copy-btn" data-target="resultValue">复制</button>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">十进制值:</span>
+                        <span class="result-value" id="decimalValue"></span>
+                    </div>
+                </div>
+
+                <div class="result-card" id="multipleResults" style="display: none;">
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">二进制 (2):</span>
+                            <span class="result-value" id="binaryResult"></span>
+                            <button class="copy-btn" data-target="binaryResult">复制</button>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">八进制 (8):</span>
+                            <span class="result-value" id="octalResult"></span>
+                            <button class="copy-btn" data-target="octalResult">复制</button>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">十进制 (10):</span>
+                            <span class="result-value" id="decimalResult"></span>
+                            <button class="copy-btn" data-target="decimalResult">复制</button>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">十六进制 (16):</span>
+                            <span class="result-value" id="hexadecimalResult"></span>
+                            <button class="copy-btn" data-target="hexadecimalResult">复制</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 进制信息说明 -->
+            <section class="info-section">
+                <h2>进制字符集说明</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>2-10进制</h3>
+                        <p>使用数字: <code>0-9</code></p>
+                        <p class="example">例: 十进制使用 0123456789</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>11-36进制</h3>
+                        <p>使用: <code>0-9, A-Z</code></p>
+                        <p class="example">例: 十六进制使用 0123456789ABCDEF</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>37-62进制</h3>
+                        <p>使用: <code>0-9, A-Z, a-z</code></p>
+                        <p class="example">例: 62进制使用全部数字和字母</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 转换历史 -->
+            <section class="history-section">
+                <div class="history-header">
+                    <h2>转换历史</h2>
+                    <button class="btn btn-sm btn-outline" id="clearHistoryBtn">清空历史</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <p class="empty-message">暂无转换历史</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2024 进制转换工具 | 支持2-62进制任意转换</p>
+            <p class="footer-links">
+                <a href="https://github.com" target="_blank">GitHub</a> |
+                <a href="#" id="aboutLink">关于</a> |
+                <a href="#" id="helpLink">帮助</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+
